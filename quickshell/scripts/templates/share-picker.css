@@ -1,0 +1,145 @@
+/* hyprland-preview-share-picker stylesheet, rendered by material.py from the
+   dark Material scheme. Matches the Quickshell Theme: JetBrains Mono, 15px
+   radius, surface containers for tiles, primary for the selection. */
+
+* {
+  all: unset;
+  font-family: "JetBrains Mono";
+  font-size: 15px;
+  color: {{ onSurface }};
+}
+
+.window {
+  background-color: {{ surface }};
+  border: 1px solid {{ outlineVariant }};
+  border-radius: 20px;
+  margin: 2px;
+}
+
+/* Tabs: pill buttons, like the control-center toggles. */
+notebook > header {
+  padding: 14px 16px 4px 16px;
+}
+
+tabs > tab {
+  margin-right: 8px;
+  padding: 8px 18px;
+  border-radius: 21px;
+  background-color: {{ surfaceContainerHigh }};
+  transition: background-color 150ms ease;
+}
+
+tabs > tab:hover {
+  background-color: {{ surfaceContainerHighest }};
+}
+
+tabs > tab:checked {
+  background-color: {{ primary }};
+}
+
+.tab-label {
+  font-weight: bold;
+  color: {{ onSurfaceVariant }};
+}
+
+tabs > tab:checked > .tab-label {
+  color: {{ onPrimary }};
+}
+
+.page {
+  padding: 12px 16px;
+}
+
+/* Window and output cards. */
+flowboxchild, button {
+  outline: none;
+}
+
+flowboxchild > .card, button > .card {
+  padding: 8px;
+  border: 2px solid transparent;
+  border-radius: 15px;
+  background-color: {{ surfaceContainer }};
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+flowboxchild:hover > .card, button:hover > .card {
+  background-color: {{ surfaceContainerHigh }};
+}
+
+flowboxchild:selected > .card, flowboxchild:focus > .card, flowboxchild:active > .card,
+button:focus > .card, button:active > .card {
+  border-color: {{ primary }};
+  background-color: {{ surfaceContainerHigh }};
+}
+
+.card-loading {
+  background-color: {{ surfaceContainerLow }};
+}
+
+.image {
+  border-radius: 10px;
+}
+
+.image-label {
+  font-size: 13px;
+  padding: 6px 4px 0 4px;
+  color: {{ onSurfaceVariant }};
+}
+
+flowboxchild:selected .image-label, flowboxchild:hover .image-label,
+button:hover .image-label {
+  color: {{ onSurface }};
+}
+
+/* Region tab. */
+.region-button {
+  padding: 10px 22px;
+  border-radius: 21px;
+  font-weight: bold;
+  background-color: {{ primary }};
+  color: {{ onPrimary }};
+  transition: background-color 150ms ease;
+}
+
+.region-button:hover, .region-button:focus {
+  background-color: {{ primaryContainer }};
+  color: {{ onPrimaryContainer }};
+}
+
+.region-button:disabled {
+  background-color: {{ surfaceContainerHighest }};
+  color: {{ outline }};
+}
+
+/* "Allow a restore token" checkbox. */
+.restore-button {
+  padding: 10px 18px 14px 18px;
+}
+
+.restore-button > label {
+  margin-left: 10px;
+  color: {{ onSurfaceVariant }};
+}
+
+.restore-button > check {
+  min-width: 16px;
+  min-height: 16px;
+  border-radius: 5px;
+  border: 2px solid {{ outline }};
+}
+
+.restore-button > check:checked {
+  background-color: {{ primary }};
+  border-color: {{ primary }};
+  -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
+  -gtk-icon-size: 14px;
+  color: {{ onPrimary }};
+}
+
+scrollbar slider {
+  min-width: 6px;
+  min-height: 6px;
+  border-radius: 3px;
+  background-color: {{ outlineVariant }};
+}

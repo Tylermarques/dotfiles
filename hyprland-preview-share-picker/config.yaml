@@ -1,0 +1,33 @@
+# hyprland-preview-share-picker config. xdg-desktop-portal-hyprland starts the
+# picker through custom_picker_binary in ~/.config/hypr/xdph.conf.
+# All options and defaults: https://github.com/WhySoBad/hyprland-preview-share-picker#configuration
+
+# Rendered by ~/.config/quickshell/scripts/material.py from
+# scripts/templates/share-picker.css, so it follows the wallpaper palette.
+# Only the last stylesheet in this list takes effect (the picker reloads one
+# CSS provider per file), so keep a single entry.
+stylesheets:
+  - ~/.cache/quickshell/material/share-picker.css
+
+default_page: windows
+
+window:
+  width: 1100
+  height: 620
+
+image:
+  resize_size: 320
+  widget_size: 170
+
+windows:
+  min_per_row: 3
+  clicks: 2
+  spacing: 12
+
+outputs:
+  clicks: 2
+  show_label: true
+
+# The checkbox starts checked because xdph.conf sets allow_token_by_default.
+# Discord needs the restore token to start a screen share.
+hide_token_restore: false
