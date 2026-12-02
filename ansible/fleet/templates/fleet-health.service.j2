@@ -1,0 +1,12 @@
+[Unit]
+Description=Fleet health: probe each machine and write the report for the bar
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory={{ playbook_dir }}
+Environment=ANSIBLE_CONFIG={{ playbook_dir }}/ansible.cfg
+Environment=PATH=/usr/local/bin:/usr/bin
+ExecStart=/usr/bin/ansible-playbook health.yml
+Nice=10
+TimeoutStartSec=90

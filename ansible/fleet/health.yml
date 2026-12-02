@@ -1,0 +1,52 @@
+# Probe every machine and write the report that the bar reads.
+# Run by fleet-health.timer; by hand: ANSIBLE_CONFIG=ansible.cfg ansible-playbook health.yml
+- name: Probe each machine
+  hosts: fleet
+  gather_facts: false
+  tasks:
+    - name: Run the installed probe as root
+      ansible.builtin.command: sudo -n {{ fleet_probe_path }}
+      register: fleet_probe_root
+      changed_when: false
+      failed_when: false
+      ignore_unreachable: true
+
+    # Before setup.yml has run on a machine, sudo refuses. The probe then runs
+    # as the login user and reports the root-only metrics as skipped.
+    - name: Run the probe without root where sudo refuses
+      ansible.builtin.script: files/fleet-probe.py
+      register: fleet_probe_user
+      changed_when: false
+      failed_when: false
+      ignore_unreachable: true
+      when:
+        - fleet_probe_root is not unreachable
+        - fleet_probe_root.rc != 0
+        - "'sudo:' in fleet_probe_root.stderr"
+
+    - name: Record the probe result
+      ansible.builtin.set_fact:
+        fleet_probe_result: "{{ fleet_probe_root if fleet_probe_user is skipped else fleet_probe_user }}"
+
+- name: Write the report
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Create the report directory
+      ansible.builtin.file:
+        path: "{{ fleet_report_path | dirname }}"
+        state: directory
+        mode: "0755"
+
+    - name: Write the report
+      ansible.builtin.copy:
+        dest: "{{ fleet_report_path }}"
+        mode: "0644"
+        content: >-
+          {{ groups['fleet'] | fleet_report(
+               hostvars, fleet_checks,
+               generated_at=now(utc=true).strftime('%Y-%m-%dT%H:%M:%SZ'),
+               stale_after_seconds=fleet_stale_after_seconds | int,
+               expected_probe_sha256=lookup('ansible.builtin.file', 'files/fleet-probe.py', rstrip=false) | hash('sha256'))
+             | to_nice_json }}

@@ -1,0 +1,73 @@
+# One-time setup, and again after files/fleet-probe.py or the interval changes.
+#   Machines (asks for each sudo password):  ansible-playbook setup.yml --tags probe
+#   Timer on this machine:                  ansible-playbook setup.yml --tags timer
+- name: Install the probe with root access
+  hosts: fleet
+  gather_facts: false
+  tags: probe
+  # One machine at a time, so that each one is asked for its own sudo password.
+  serial: 1
+  tasks:
+    - name: Ask for this machine's sudo password
+      ansible.builtin.pause:
+        prompt: "sudo password for {{ inventory_hostname }}"
+        echo: false
+      register: fleet_sudo
+      no_log: true
+
+    - name: Use that password for this machine only
+      ansible.builtin.set_fact:
+        ansible_become_password: "{{ fleet_sudo.user_input }}"
+      no_log: true
+
+    - name: Read the login user
+      ansible.builtin.command: id -un
+      register: fleet_login
+      changed_when: false
+
+    - name: Install the probe, owned by root
+      become: true
+      ansible.builtin.copy:
+        src: files/fleet-probe.py
+        dest: "{{ fleet_probe_path }}"
+        owner: root
+        group: root
+        mode: "0755"
+
+    # The empty "" permits the command only with no arguments.
+    - name: Let the login user run only the probe as root, without a password
+      become: true
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/fleet-probe
+        owner: root
+        group: root
+        mode: "0440"
+        validate: visudo -cf %s
+        content: |
+          {{ fleet_login.stdout }} ALL=(root) NOPASSWD: {{ fleet_probe_path }} ""
+
+- name: Run the health playbook on a timer
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tags: timer
+  vars:
+    fleet_unit_dir: "{{ lookup('env', 'HOME') }}/.config/systemd/user"
+  tasks:
+    - name: Install the service and timer units
+      ansible.builtin.template:
+        src: "templates/{{ item }}.j2"
+        dest: "{{ fleet_unit_dir }}/{{ item }}"
+        mode: "0644"
+      loop:
+        - fleet-health.service
+        - fleet-health.timer
+      register: fleet_units
+
+    - name: Enable and start the timer
+      ansible.builtin.systemd_service:
+        name: fleet-health.timer
+        scope: user
+        enabled: true
+        state: "{{ 'restarted' if fleet_units is changed else 'started' }}"
+        daemon_reload: "{{ fleet_units is changed }}"

@@ -1,0 +1,80 @@
+# Seconds between health runs. The bar treats the report as out of date
+# after three missed runs.
+fleet_interval_seconds: 120
+fleet_stale_after_seconds: "{{ fleet_interval_seconds * 3 }}"
+
+# The report that the quickshell bar reads (config.json: fleet.file).
+fleet_report_path: "{{ lookup('env', 'HOME') }}/.local/state/fleet-health/status.json"
+
+# Root-owned copy of files/fleet-probe.py that setup.yml installs on each machine.
+fleet_probe_path: /usr/local/sbin/fleet-probe
+
+# The tests. Each compares one probe metric with thresholds: a value at or
+# above `warn` turns the dot yellow, at or above `error` red. A metric with
+# several instances (disks, pools, sensors) is judged per instance and the
+# worst one counts. A metric that a machine cannot report shows as "skipped"
+# with the reason and does not change the colour.
+#
+# To change a threshold for one machine, set in host_vars/<machine>.yml:
+#   fleet_check_overrides:
+#     memory: { warn: 95, error: 99 }
+fleet_checks:
+  - id: load
+    label: Load per core
+    metric: load.per_core          # 5-minute load average / CPU cores
+    warn: 1.0
+    error: 2.0
+  - id: memory
+    label: Memory used
+    metric: memory.used_percent    # counts cache and ZFS ARC as free
+    warn: 90
+    error: 97
+  - id: swap
+    label: Swap used
+    metric: swap.used_percent
+    warn: 80
+  - id: disk
+    label: Disk space
+    metric: disk.used_percent      # per local filesystem
+    warn: 85
+    error: 95
+  - id: zpool_space
+    label: ZFS pool space
+    metric: zpool.used_percent
+    warn: 80
+    error: 90
+  - id: zpool_health
+    label: ZFS pool health
+    metric: zpool.unhealthy        # 1 when a pool is not ONLINE
+    error: 1
+  - id: smart
+    label: Disk SMART health
+    metric: smart.failed           # 1 when a disk fails its self-assessment; needs root
+    error: 1
+  - id: memory_errors
+    label: Memory errors (ECC)
+    metric: memory.uncorrected_errors
+    error: 1
+  - id: memory_corrected
+    label: Corrected memory errors
+    metric: memory.corrected_errors
+    warn: 1
+  - id: cpu_temperature
+    label: CPU temperature
+    metric: temperature.cpu
+    warn: 85
+    error: 95
+  - id: gpu_temperature
+    label: GPU temperature
+    metric: temperature.gpu
+    warn: 85
+    error: 92
+  - id: disk_temperature
+    label: Disk temperature
+    metric: temperature.disk
+    warn: 60
+    error: 70
+  - id: failed_units
+    label: Failed systemd units
+    metric: systemd.failed_units
+    warn: 1

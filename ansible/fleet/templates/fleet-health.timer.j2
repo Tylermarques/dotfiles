@@ -1,0 +1,10 @@
+[Unit]
+Description=Fleet health: run every {{ fleet_interval_seconds }} seconds
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec={{ fleet_interval_seconds }}s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,6 @@
+# One dot in the bar per machine in `fleet`, in this order.
+# Names resolve through Tailscale MagicDNS.
+fleet:
+  hosts:
+    archlinux:
+    proxmox:
