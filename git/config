@@ -1,6 +1,6 @@
 [user]
 	name = Tyler Marques
-	signingkey = me@tylermarques.com
+	signingkey = 53BA674D61743E7E
 	email = me@tylermarques.com
 
 [core]
@@ -106,3 +106,6 @@
 [lfs "customtransfer.gsl-prod"]
 	path = /home/tyler/.local/share/gsl-cli/venv/bin/python
 	args = -P -m gsl --env prod lfs agent
+
+[include]
+	path = ~/.config/switchboard/gitconfig
