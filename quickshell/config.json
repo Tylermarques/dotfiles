@@ -26,7 +26,7 @@
         "webUrl": "http://127.0.0.1:8636"
     },
     "notifications": {
-        "dnd": true,
+        "dnd": false,
         "historyCap": 200,
         "maxPopups": 3,
         "noHistoryApps": [
