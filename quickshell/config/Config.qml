@@ -17,6 +17,7 @@ Singleton {
     readonly property alias meetingNotes: adapter.meetingNotes
     readonly property alias apps: adapter.apps
     readonly property alias packages: adapter.packages
+    readonly property alias fleet: adapter.fleet
 
     function expand(path: string): string {
         return path.startsWith("~/") ? Quickshell.env("HOME") + path.slice(1) : path;
@@ -65,6 +66,10 @@ Singleton {
                 property string file: "~/.local/state/package-tracker/packages.json"
                 property string project: "~/Projects/package-tracker"
                 property int maxRows: 6
+            }
+            property JsonObject fleet: JsonObject {
+                // Written by ~/dotfiles/ansible/fleet (health.yml, fleet-health.timer).
+                property string file: "~/.local/state/fleet-health/status.json"
             }
             property JsonObject apps: JsonObject {
                 property string terminal: "kitty"

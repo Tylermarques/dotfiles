@@ -34,6 +34,12 @@ Singleton {
     readonly property color error: palette.error ?? "#ffb4ab"
     readonly property color outline: palette.outline ?? "#9f8c8d"
 
+    // Health states keep fixed colours: they must not change with the wallpaper.
+    readonly property color statusOk: "#6fdc8c"
+    readonly property color statusWarning: "#f5c542"
+    readonly property color statusError: "#ff5c5c"
+    readonly property color statusOffline: "#8a8a8a"
+
     readonly property string fontFamily: "JetBrains Mono"
     readonly property int fontSize: 15      // ~1rem in the old GTK styles
     readonly property int radius: 15

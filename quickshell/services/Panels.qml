@@ -22,6 +22,15 @@ Singleton {
     // Pointer is over the bar's centre (hover hot zone).
     property bool dashboardBarHovered: false
 
+    // Machine panel under the bar's fleet dots. Hover/pin behaves like the dashboard.
+    property string fleetScreen: ""
+    property string fleetHost: ""
+    // Screen name -> x of the centre of that screen's dots, published by FleetDots.
+    property var fleetAnchors: ({})
+    readonly property real fleetAnchorX: fleetAnchors[fleetScreen] ?? 0
+    property bool fleetPinned: false
+    property bool fleetBarHovered: false
+
     readonly property string focusedScreen: Hyprland.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? ""
 
     function toggleControlCenter(screenName: string): void {
@@ -53,6 +62,27 @@ Singleton {
             openDashboard(screenName, true);
     }
 
+    function setFleetAnchor(screenName: string, x: real): void {
+        fleetAnchors = Object.assign({}, fleetAnchors, { [screenName]: x });
+    }
+    function openFleet(screenName: string, host: string, pinned: bool): void {
+        if (fleetScreen !== screenName)
+            fleetPinned = false;
+        fleetScreen = screenName;
+        fleetHost = host;
+        fleetPinned = fleetPinned || pinned;
+    }
+    function closeFleet(): void {
+        fleetScreen = "";
+        fleetPinned = false;
+    }
+    function toggleFleet(screenName: string, host: string): void {
+        if (fleetScreen === screenName && fleetHost === host && fleetPinned)
+            closeFleet();
+        else
+            openFleet(screenName, host, true);
+    }
+
     // Volume OSD: shown on the focused screen, hidden 3 s after the last call.
     function showOsd(): void {
         osdScreen = focusedScreen;
@@ -82,6 +112,14 @@ Singleton {
             root.dashboardTab = index;
             root.openDashboard(root.focusedScreen, true);
         }
+    }
+
+    IpcHandler {
+        target: "fleet"
+
+        // host is a machine name from ansible/fleet/inventory.yml.
+        function toggle(host: string): void { root.toggleFleet(root.focusedScreen, host); }
+        function close(): void { root.closeFleet(); }
     }
 
     IpcHandler {

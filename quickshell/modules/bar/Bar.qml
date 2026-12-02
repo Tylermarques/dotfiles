@@ -79,6 +79,9 @@ PanelWindow {
             }
             spacing: 8
 
+            FleetDots {
+                screenName: bar.modelData.name
+            }
             Tray {}
             KbLayout {}
             Battery {}

@@ -17,5 +17,6 @@ hl.layer_rule({ match = { namespace = "^(quickshell:bar)$" }, blur = true })
 hl.layer_rule({ match = { namespace = "^(quickshell:notifications)$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^(quickshell:controlcenter)$" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^(quickshell:dashboard)$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^(quickshell:fleet)$" }, no_anim = true })
 
 hl.layer_rule({ match = { namespace = "vicinae" }, blur = true, ignore_alpha = 0, no_anim = true })

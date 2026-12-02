@@ -6,6 +6,7 @@ import Quickshell
 import qs.modules.bar
 import qs.modules.controlcenter
 import qs.modules.dashboard
+import qs.modules.fleet
 import qs.modules.notifications
 import qs.modules.overlays
 import qs.services
@@ -37,6 +38,12 @@ ShellRoot {
         model: Quickshell.screens
 
         DashboardLoader {}
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        FleetPanelLoader {}
     }
 
     Overlays {}
