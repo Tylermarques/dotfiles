@@ -74,3 +74,11 @@ key = "f3"
 type = "pane"
 command = "cd \"${HERDR_ACTIVE_PANE_CWD:-.}\" && exec ${EDITOR:-nvim} ."
 description = "open this directory in the editor"
+
+# Herdr has no volume setting. These are the built-in sounds, extracted from
+# the herdr binary and made 10 dB quieter with:
+#   ffmpeg -i in.mp3 -af volume=-10dB out.mp3
+# Paths are relative to this file.
+[ui.sound]
+done_path = "sounds/done.mp3"
+request_path = "sounds/request.mp3"
