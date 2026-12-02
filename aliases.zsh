@@ -35,8 +35,21 @@ alias bw-login='export BW_SESSION="$(bw unlock --raw)"'
 # Unlock Bitwarden only when the current session is missing or expired
 bw-ensure() {
     bw unlock --check &>/dev/null && return 0
-    export BW_SESSION="$(bw unlock --raw)"
-    [ -n "$BW_SESSION" ]
+    local session
+    # A logged-out vault cannot be unlocked; log in instead (asks for email,
+    # master password and 2FA). A locked vault asks for the master password.
+    if bw status 2>/dev/null | grep -q '"status":"unauthenticated"'; then
+        session="$(bw login --raw)"
+    else
+        session="$(bw unlock --raw)"
+    fi
+    if [ $? -ne 0 ] || [ -z "$session" ] \
+        || ! BW_SESSION="$session" bw unlock --check &>/dev/null; then
+        unset BW_SESSION
+        echo "bw-ensure: Bitwarden login/unlock failed" >&2
+        return 1
+    fi
+    export BW_SESSION="$session"
 }
 
 # Music searches for mpd
