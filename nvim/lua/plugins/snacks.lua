@@ -7,5 +7,6 @@ return {
   opts = {
     scroll = { enabled = false },
     scratch = { enabled = true },
+    image = { enabled = true },
   },
 }
